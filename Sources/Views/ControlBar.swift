@@ -6,6 +6,7 @@ struct ControlBar: View {
     @EnvironmentObject var vm: EditorViewModel
     @State private var isConfirmingClearAll = false
     @State private var isAudioInspectorPresented = false
+    @State private var framingClip: Chunk?
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -29,6 +30,9 @@ struct ControlBar: View {
         }
         .onChange(of: vm.hasAudioSelection) { _, isSelected in
             if !isSelected { isAudioInspectorPresented = false }
+        }
+        .sheet(item: $framingClip) { clip in
+            ClipFramingEditor(clip: clip).environmentObject(vm)
         }
     }
 
@@ -282,23 +286,33 @@ struct ControlBar: View {
     @ViewBuilder
     private var clipInfo: some View {
         if let size = vm.selectedClipSizeText {
-            HStack(spacing: 5) {
-                Image(systemName: "aspectratio")
-                Text(size)
-                    .fontDesign(.monospaced)
+            Button {
+                guard vm.selection.count == 1, let id = vm.selection.first,
+                      let clip = vm.chunks.first(where: { $0.id == id }) else { return }
+                if vm.isPlaying { vm.togglePlay() }
+                framingClip = clip
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "aspectratio")
+                    Text(size).fontDesign(.monospaced)
+                }
+                .padding(.horizontal, 9)
+                .frame(height: 28)
             }
+            .buttonStyle(.plain)
             .font(.system(size: 11.5, weight: .semibold))
             .foregroundStyle(Theme.textSecondary)
-            .padding(.horizontal, 9)
-            .frame(height: 28)
             .background(
                 Capsule()
                     .fill(Theme.panel)
                     .overlay(Capsule().stroke(Theme.stroke, lineWidth: 1))
             )
-            .help("Selected video's source dimensions")
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Selected video size \(size)")
+            .hoverHighlight()
+            .disabled(vm.isRecording || vm.isFinishingRecording || vm.isExporting)
+            .help("Crop or resize this clip (edited size: \(size))")
+            .accessibilityLabel("Crop and resize selected clip")
+            .accessibilityValue(size)
+            .accessibilityIdentifier("editClipFraming")
         }
     }
 

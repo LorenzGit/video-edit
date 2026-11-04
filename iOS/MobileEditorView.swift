@@ -555,6 +555,9 @@ struct MobilePlayerView: UIViewRepresentable {
             mask.path = UIBezierPath(rect: cropFrame).cgPath
             layer.mask = mask
             playerLayer.bounds = CGRect(origin: .zero, size: geometry.encodedSize)
+            let sourceMask = CAShapeLayer()
+            sourceMask.path = UIBezierPath(rect: geometry.encodedCrop ?? playerLayer.bounds).cgPath
+            playerLayer.mask = sourceMask
             playerLayer.position = center
             playerLayer.setAffineTransform(CGAffineTransform(a: transform.a, b: transform.b,
                                                            c: transform.c, d: transform.d, tx: 0, ty: 0))

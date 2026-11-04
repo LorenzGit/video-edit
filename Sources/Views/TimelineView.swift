@@ -1103,7 +1103,8 @@ private struct FilmstripCard: View {
     var body: some View {
         GeometryReader { geo in
             let h = geo.size.height
-            let aspect = vm.aspect(sourceID: chunk.sourceID)
+            let output = vm.resolvedVideoCrop.outputSize
+            let aspect = output.width / max(1, output.height)
             let tileW = max(30, h * aspect)
             let tiles = max(1, Int((width / tileW).rounded(.up)))
             ZStack {
@@ -1135,7 +1136,7 @@ private struct FilmstripCard: View {
     private func thumb(at sourceTime: Double, w: CGFloat, sourceID: UUID) -> some View {
         ZStack {
             Theme.clip
-            if let image = vm.thumbnail(sourceID: sourceID, near: sourceTime) {
+            if let image = vm.editedThumbnail(for: chunk, near: sourceTime) {
                 Image(nsImage: image).resizable().scaledToFill()
             }
         }

@@ -79,7 +79,7 @@ final class EditorViewModel: ObservableObject {
         return names.count > 1 ? "\(first)  +\(names.count - 1)" : first
     }
 
-    /// Oriented source dimensions for the single clip selected in the timeline.
+    /// Cropped clip dimensions, before placement in the shared output frame.
     var selectedClipSizeText: String? {
         guard
             selection.count == 1,
@@ -88,8 +88,11 @@ final class EditorViewModel: ObservableObject {
             let source = sources[chunk.sourceID]
         else { return nil }
 
-        let width = max(1, Int(source.naturalSize.width.rounded()))
-        let height = max(1, Int(source.naturalSize.height.rounded()))
+        let framing = (chunk.framing ?? ClipFraming()).clamped
+        let size = VideoGeometry.sourceRect(orientedSize: source.naturalSize, framing: framing).size
+        let edited = evenSize(CGSize(width: size.width * framing.zoom, height: size.height * framing.zoom))
+        let width = Int(edited.width)
+        let height = Int(edited.height)
         return "\(width) × \(height)"
     }
 
@@ -141,6 +144,14 @@ final class EditorViewModel: ObservableObject {
     struct ThumbFrame: Identifiable { let id = UUID(); let time: Double; let image: ReelImage }
     @Published private(set) var thumbnails: [UUID: [ThumbFrame]] = [:]
     private var thumbTasks: [UUID: Task<Void, Never>] = [:]
+    #if os(macOS)
+    private struct EditedThumbnailKey: Hashable {
+        let frame: UUID
+        let framing: ClipFraming
+        let canvas: VideoCrop
+    }
+    private var editedThumbnails: [EditedThumbnailKey: NSImage] = [:]
+    #endif
 
     #if os(iOS)
     @Published private(set) var mobileAudioTarget: MobileAudioTarget?
@@ -837,6 +848,9 @@ final class EditorViewModel: ObservableObject {
             }
             instruction.timeRange = CMTimeRange(start: segmentStart, duration: segmentDuration)
             let layer = AVMutableVideoCompositionLayerInstruction(assetTrack: compVideo)
+            layer.setCropRectangle(VideoGeometry.encodedCrop(encodedSize: source.encodedSize,
+                                                            preferred: source.preferredTransform,
+                                                            framing: chunk.framing ?? ClipFraming()), at: segmentStart)
             layer.setTransform(VideoGeometry.transform(encodedSize: source.encodedSize, preferred: source.preferredTransform,
                                                        crop: crop, framing: chunk.framing ?? ClipFraming(), outputSize: renderSize),
                                at: segmentStart)
@@ -958,15 +972,39 @@ final class EditorViewModel: ObservableObject {
         commit { videoCrop = next }
     }
 
-    func setClipFraming(_ framing: ClipFraming, for id: UUID) {
+    /// Optionally make the source crop the output frame, without padding it back
+    /// into the old canvas. Other clips retain their own crop and framing.
+    func setClipFraming(_ framing: ClipFraming, for id: UUID, resizeOutputToCrop: Bool = false) {
         guard let index = chunks.firstIndex(where: { $0.id == id }) else { return }
         let next = framing.clamped
-        guard (chunks[index].framing ?? ClipFraming()) != next else { return }
+        let canvas = resizeOutputToCrop ? canvasForClipCrop(next, for: id) : resolvedVideoCrop
+        guard (chunks[index].framing ?? ClipFraming()) != next || canvas != resolvedVideoCrop else { return }
         commit {
-            if videoCrop == nil { videoCrop = resolvedVideoCrop }
+            videoCrop = canvas
             chunks[index].framing = next
         }
     }
+
+    func canvasForClipCrop(_ framing: ClipFraming, for id: UUID) -> VideoCrop {
+        guard let chunk = chunks.first(where: { $0.id == id }),
+              framing.sourceCrop != nil || chunk.framing?.sourceCrop != nil,
+              let source = sources[chunk.sourceID] else { return resolvedVideoCrop }
+        let size = evenSize(VideoGeometry.sourceRect(orientedSize: source.naturalSize, framing: framing).size)
+        return VideoCrop(canvasWidth: size.width, canvasHeight: size.height)
+    }
+
+    #if os(macOS)
+    func framingSource(for id: UUID) -> Source? {
+        chunks.first(where: { $0.id == id }).flatMap { sources[$0.sourceID] }
+    }
+
+    func framingPreviewTime(for id: UUID) -> Double {
+        guard let chunk = chunks.first(where: { $0.id == id }) else { return 0 }
+        let start = chunks.prefix { $0.id != id }.reduce(0) { $0 + $1.outputDuration }
+        let local = currentTime >= start && currentTime < start + chunk.outputDuration ? currentTime - start : 0
+        return min(chunk.end - min(0.01, chunk.sourceDuration / 2), chunk.start + local * chunk.speed)
+    }
+    #endif
 
     private func evenSize(_ size: CGSize) -> CGSize {
         let w = max(2, (Int(size.width.rounded()) / 2) * 2)
@@ -991,6 +1029,9 @@ final class EditorViewModel: ObservableObject {
     }
 
     private func rebuild(seekTo time: Double? = nil) {
+        #if os(macOS)
+        editedThumbnails.removeAll(keepingCapacity: true)
+        #endif
         #if os(iOS)
         defer { saveMobileDraft() }
         #endif
@@ -1728,6 +1769,25 @@ final class EditorViewModel: ObservableObject {
         return best
     }
 
+    #if os(macOS)
+    /// The filmstrip uses the same cropped canvas and placement as playback.
+    func editedThumbnail(for chunk: Chunk, near time: Double) -> NSImage? {
+        guard let source = sources[chunk.sourceID],
+              let frame = thumbnails[chunk.sourceID]?.min(by: { abs($0.time - time) < abs($1.time - time) }) else { return nil }
+        let framing = (chunk.framing ?? ClipFraming()).clamped
+        let canvas = resolvedVideoCrop
+        let key = EditedThumbnailKey(frame: frame.id, framing: framing, canvas: canvas)
+        if let cached = editedThumbnails[key] { return cached }
+        guard let cgImage = frame.image.cgImage(forProposedRect: nil, context: nil, hints: nil),
+              let rendered = ClipThumbnailRenderer.render(cgImage, orientedSize: source.naturalSize,
+                                                          canvas: canvas, framing: framing) else { return nil }
+        if editedThumbnails.count >= 360 { editedThumbnails.removeAll(keepingCapacity: true) }
+        let image = NSImage(cgImage: rendered, size: .zero)
+        editedThumbnails[key] = image
+        return image
+    }
+    #endif
+
     /// Display aspect ratio of a source, for laying out filmstrip tiles.
     func aspect(sourceID: UUID) -> CGFloat {
         guard let source = sources[sourceID] else { return 16.0 / 9.0 }
@@ -1961,6 +2021,7 @@ struct MobilePreviewGeometry {
     let encodedSize: CGSize
     let outputSize: CGSize
     let transform: CGAffineTransform
+    var encodedCrop: CGRect? = nil
 }
 
 private struct MobileDraft: Codable {
@@ -2243,7 +2304,9 @@ extension EditorViewModel {
         return MobilePreviewGeometry(encodedSize: source.encodedSize, outputSize: canvas.outputSize,
             transform: VideoGeometry.transform(encodedSize: source.encodedSize, preferred: source.preferredTransform,
                                                crop: canvas, framing: framing ?? chunk.framing ?? ClipFraming(),
-                                               outputSize: canvas.outputSize))
+                                               outputSize: canvas.outputSize),
+            encodedCrop: VideoGeometry.encodedCrop(encodedSize: source.encodedSize, preferred: source.preferredTransform,
+                                                   framing: framing ?? chunk.framing ?? ClipFraming()))
     }
 
     func prepareMobileFraming() -> Chunk? {
@@ -2259,7 +2322,7 @@ extension EditorViewModel {
     func mobileFillFraming(_ framing: ClipFraming, chunkID: UUID) -> ClipFraming {
         guard let chunk = chunks.first(where: { $0.id == chunkID }), let source = sources[chunk.sourceID] else { return framing }
         let crop = resolvedVideoCrop
-        let size = source.naturalSize
+        let size = VideoGeometry.sourceRect(orientedSize: source.naturalSize, framing: framing).size
         let fit = min(crop.canvasWidth / size.width, crop.canvasHeight / size.height)
         let halfW = size.width * fit / 2
         let halfH = size.height * fit / 2
@@ -2270,7 +2333,7 @@ extension EditorViewModel {
             .reduce(0.1) { max($0, abs($1.x) / halfW, abs($1.y) / halfH) }
         return ClipFraming(zoom: required, offsetX: (crop.rect.midX - crop.canvasWidth / 2) / crop.canvasWidth,
                            offsetY: (crop.rect.midY - crop.canvasHeight / 2) / crop.canvasHeight,
-                           rotation: framing.rotation).clamped
+                           rotation: framing.rotation, sourceCrop: framing.sourceCrop).clamped
     }
 
     var selectedMobileChunk: Chunk? {

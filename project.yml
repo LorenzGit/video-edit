@@ -16,8 +16,8 @@ targets:
       path: Generated/Info.plist
       properties:
         CFBundleDisplayName: Reel
-        CFBundleShortVersionString: "1.5"
-        CFBundleVersion: "7"
+        CFBundleShortVersionString: "1.6"
+        CFBundleVersion: "8"
         LSMinimumSystemVersion: "14.0"
         NSHighResolutionCapable: true
         LSApplicationCategoryType: public.app-category.video
@@ -26,14 +26,26 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gamojo.reel
         PRODUCT_NAME: Reel
-        MARKETING_VERSION: "1.5"
-        CURRENT_PROJECT_VERSION: "7"
+        MARKETING_VERSION: "1.6"
+        CURRENT_PROJECT_VERSION: "8"
         SWIFT_VERSION: "5.0"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
         ENABLE_HARDENED_RUNTIME: YES
         DEAD_CODE_STRIPPING: YES
         COMBINE_HIDPI_IMAGES: YES
+
+  ReelTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources: [Tests/macOS]
+    dependencies:
+      - target: Reel
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
 
   ReelMobile:
     type: application
@@ -97,6 +109,13 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "5.0"
 schemes:
+  Reel:
+    build:
+      targets:
+        Reel: all
+    test:
+      targets:
+        - ReelTests
   ReelMobile:
     build:
       targets:

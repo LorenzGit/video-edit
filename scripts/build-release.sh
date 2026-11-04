@@ -29,11 +29,44 @@ xcodebuild -project Reel.xcodeproj -scheme Reel -configuration Release \
   CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" \
   build
 
-# Prefer an available Apple Development certificate because macOS privacy
-# permissions persist its designated requirement across rebuilds. Callers can
-# select a different identity with REEL_SIGNING_IDENTITY. Machines without a
-# certificate still get an ad-hoc build with a stable local requirement.
+# Reuse the installed app's identity and designated requirement so rebuilding
+# does not change the identity associated with its macOS privacy permissions.
+# REEL_SIGNING_IDENTITY explicitly overrides this choice. On a fresh install,
+# prefer Apple Development, then fall back to a stable ad-hoc requirement.
 REEL_LOCAL_SIGNING_IDENTITY="${REEL_SIGNING_IDENTITY:-}"
+REEL_INSTALLED_APP="${REEL_INSTALLED_APP:-/Applications/Reel.app}"
+REEL_INSTALLED_REQUIREMENT=""
+REEL_REQUIREMENT_ARGS=()
+
+if [[ -z "$REEL_LOCAL_SIGNING_IDENTITY" && -d "$REEL_INSTALLED_APP" ]]; then
+  REEL_INSTALLED_SIGNATURE="$(codesign -d -r- --verbose=2 "$REEL_INSTALLED_APP" 2>&1)"
+  REEL_INSTALLED_REQUIREMENT="$(
+    sed -n 's/^designated => //p' <<< "$REEL_INSTALLED_SIGNATURE"
+  )"
+  if [[ -z "$REEL_INSTALLED_REQUIREMENT" ]]; then
+    echo "Could not read the installed Reel signing requirement." >&2
+    exit 1
+  fi
+  REEL_REQUIREMENT_ARGS=(--requirements "=designated => $REEL_INSTALLED_REQUIREMENT")
+  if [[ "$REEL_INSTALLED_SIGNATURE" == *"Signature=adhoc"* ]]; then
+    REEL_LOCAL_SIGNING_IDENTITY="-"
+  else
+    REEL_CERT_DIR="$(mktemp -d "${TMPDIR:-/tmp}/reel-signing.XXXXXX")"
+    trap 'rm -rf "$REEL_CERT_DIR"' EXIT
+    codesign -d --extract-certificates="$REEL_CERT_DIR/cert" "$REEL_INSTALLED_APP"
+    REEL_INSTALLED_CERT="$(shasum -a 1 "$REEL_CERT_DIR/cert0" | awk '{print toupper($1)}')"
+    REEL_LOCAL_SIGNING_IDENTITY="$(
+      security find-identity -v -p codesigning |
+        awk -v certificate="$REEL_INSTALLED_CERT" '$2 == certificate {print $2; exit}'
+    )"
+    if [[ -z "$REEL_LOCAL_SIGNING_IDENTITY" ]]; then
+      echo "The installed Reel signing identity is unavailable. Keep its certificate and private key in Keychain before rebuilding." >&2
+      exit 1
+    fi
+  fi
+  echo "▶︎ Preserving the installed Reel signing identity…"
+fi
+
 if [[ -z "$REEL_LOCAL_SIGNING_IDENTITY" ]] && command -v security >/dev/null 2>&1; then
   REEL_LOCAL_SIGNING_IDENTITY="$(
     security find-identity -v -p codesigning |
@@ -42,9 +75,10 @@ if [[ -z "$REEL_LOCAL_SIGNING_IDENTITY" ]] && command -v security >/dev/null 2>&
 fi
 
 if [[ -n "$REEL_LOCAL_SIGNING_IDENTITY" ]]; then
-  echo "▶︎ Signing with Apple Development identity…"
+  echo "▶︎ Signing Reel…"
   codesign --force --deep --sign "$REEL_LOCAL_SIGNING_IDENTITY" \
     --options runtime \
+    ${REEL_REQUIREMENT_ARGS[@]+"${REEL_REQUIREMENT_ARGS[@]}"} \
     --preserve-metadata=entitlements \
     "$APP_PATH"
 else
@@ -56,6 +90,9 @@ else
     "$APP_PATH"
 fi
 codesign --verify --deep --strict "$APP_PATH"
+if [[ -n "$REEL_INSTALLED_REQUIREMENT" ]]; then
+  codesign --verify --strict -R "=$REEL_INSTALLED_REQUIREMENT" "$APP_PATH"
+fi
 
 echo "▶︎ Packaging…"
 mkdir -p dist

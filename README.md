@@ -29,6 +29,13 @@ does the handful of things I actually need and nothing else.
 - **Re-time** — change the playback **speed** of selected clips (or all of them),
   from presets or any custom value you type.
 - **Mute video audio** with one click.
+- **Crop & resize a clip** by selecting it and clicking its dimensions pill.
+  Drag the crop corners or enter pixel bounds, choose an aspect ratio, then use
+  Resize & position for size, scale, rotation, Fit, Fill and centering. Only that
+  clip's source crop changes. Use crop size for output also sets the shared
+  export frame to the cropped dimensions; turn it off to keep the current frame.
+  The dimensions pill and filmstrip reflect the edit. Apply creates one undo
+  step; Cancel discards the changes.
 - **Add a separate audio track** for music or narration. It appears as a thin
   lane above the video and supports the same selection, cut, trim, move and
   speed tools, plus volume and fade-in / fade-out controls. This track stays
@@ -175,9 +182,10 @@ Development identity is available, otherwise ad-hoc signed — run:
 ./scripts/build-release.sh   # writes dist/Reel.zip
 ```
 
-The release script embeds a stable local signing requirement so macOS keeps the
-Screen Recording permission associated with Reel across subsequent local
-rebuilds.
+When Reel is installed in `/Applications`, the release script reuses its signing
+certificate and exact signing requirement, then verifies the new build against
+that identity. Keep the certificate and its private key in Keychain so macOS can
+retain Reel's Screen Recording permission across local updates.
 
 ## Keyboard shortcuts
 

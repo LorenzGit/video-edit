@@ -1,22 +1,25 @@
 import Foundation
 import CoreGraphics
 
-struct ClipFraming: Codable, Equatable {
+struct ClipFraming: Codable, Hashable {
     var zoom: Double = 1
     var offsetX: Double = 0
     var offsetY: Double = 0
     var rotation: Double = 0
+    /// A source-relative crop, independent of the project's output canvas.
+    var sourceCrop: VideoCrop?
 
     var clamped: ClipFraming {
         ClipFraming(zoom: zoom.isFinite ? min(12, max(0.1, zoom)) : 1,
                     offsetX: offsetX.isFinite ? min(2, max(-2, offsetX)) : 0,
                     offsetY: offsetY.isFinite ? min(2, max(-2, offsetY)) : 0,
-                    rotation: rotation.isFinite ? rotation.remainder(dividingBy: 360) : 0)
+                    rotation: rotation.isFinite ? rotation.remainder(dividingBy: 360) : 0,
+                    sourceCrop: sourceCrop?.clamped)
     }
 }
 
 /// Crop is measured in the original project canvas, independently of clip order.
-struct VideoCrop: Codable, Equatable {
+struct VideoCrop: Codable, Hashable {
     var canvasWidth: Double
     var canvasHeight: Double
     var x: Double = 0
@@ -51,18 +54,33 @@ struct VideoCrop: Codable, Equatable {
 }
 
 enum VideoGeometry {
+    static func sourceRect(orientedSize: CGSize, framing: ClipFraming) -> CGRect {
+        guard let crop = framing.sourceCrop?.clamped else { return CGRect(origin: .zero, size: orientedSize) }
+        return CGRect(x: crop.x * orientedSize.width, y: crop.y * orientedSize.height,
+                      width: crop.width * orientedSize.width, height: crop.height * orientedSize.height)
+    }
+
+    static func encodedCrop(encodedSize: CGSize, preferred: CGAffineTransform, framing: ClipFraming) -> CGRect {
+        let oriented = CGRect(origin: .zero, size: encodedSize).applying(preferred).standardized
+        let rect = sourceRect(orientedSize: oriented.size, framing: framing)
+            .offsetBy(dx: oriented.minX, dy: oriented.minY)
+        return rect.applying(preferred.inverted()).standardized
+            .intersection(CGRect(origin: .zero, size: encodedSize))
+    }
+
     /// The same encoded-pixel matrix drives native preview and MP4 rendering.
     static func transform(encodedSize: CGSize, preferred: CGAffineTransform,
                           crop: VideoCrop, framing: ClipFraming, outputSize: CGSize) -> CGAffineTransform {
         let oriented = CGRect(origin: .zero, size: encodedSize).applying(preferred).standardized
         let base = crop.canvasSize
-        let fit = min(base.width / max(1, oriented.width), base.height / max(1, oriented.height))
         let frame = framing.clamped
+        let source = sourceRect(orientedSize: oriented.size, framing: frame)
+        let fit = min(base.width / max(1, source.width), base.height / max(1, source.height))
         return preferred
-            .concatenating(CGAffineTransform(translationX: -oriented.minX, y: -oriented.minY))
+            .concatenating(CGAffineTransform(translationX: -oriented.minX - source.minX, y: -oriented.minY - source.minY))
             .concatenating(CGAffineTransform(scaleX: fit, y: fit))
-            .concatenating(CGAffineTransform(translationX: (base.width - oriented.width * fit) / 2,
-                                            y: (base.height - oriented.height * fit) / 2))
+            .concatenating(CGAffineTransform(translationX: (base.width - source.width * fit) / 2,
+                                            y: (base.height - source.height * fit) / 2))
             .concatenating(CGAffineTransform(translationX: -base.width / 2, y: -base.height / 2))
             .concatenating(CGAffineTransform(scaleX: frame.zoom, y: frame.zoom))
             .concatenating(CGAffineTransform(rotationAngle: frame.rotation * .pi / 180))
