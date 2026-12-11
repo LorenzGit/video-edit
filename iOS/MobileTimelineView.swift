@@ -1,3 +1,4 @@
+import CoreMedia
 import SwiftUI
 import UIKit
 
@@ -485,10 +486,13 @@ struct MobileTimelineView: UIViewRepresentable {
 
         private func drawAudio(_ segments: [MobileAudioSegment], y: CGFloat, in context: CGContext) {
             guard let editor else { return }
-            let spans = segments.map { AudioGainEnvelope.Span(start: $0.timelineStart, duration: $0.duration,
-                                                              volume: $0.volume, fades: $0.fades) }
+            let spans = segments.map { segment in
+                let start = CMTime(seconds: segment.timelineStart, preferredTimescale: 600)
+                let end = CMTime(seconds: segment.timelineStart + segment.duration, preferredTimescale: 600)
+                return AudioGainEnvelope.Span(timeRange: CMTimeRange(start: start, end: end),
+                                              volume: segment.volume, fades: segment.fades)
+            }
             for (segmentIndex, segment) in segments.enumerated() {
-                let ramps = AudioGainEnvelope.ramps(at: segmentIndex, in: spans)
                 let frame = audioFrame(segment, y: y)
                 guard frame.intersects(bounds), frame.width > 0.5 else { continue }
                 let rect = frame.insetBy(dx: min(1, frame.width / 4), dy: 0)
@@ -501,6 +505,10 @@ struct MobileTimelineView: UIViewRepresentable {
                 context.setFillColor(color.withAlphaComponent(selected ? 0.25 : 0.11).cgColor)
                 context.fill(rect)
                 if segment.hasAudio, let peaks = editor.mobileWaveforms[segment.sourceID], !peaks.isEmpty {
+                    let ramps = AudioGainEnvelope.ramps(at: segmentIndex, in: spans).map { ramp in
+                        (start: ramp.timeRange.start.seconds, duration: ramp.timeRange.duration.seconds,
+                         from: ramp.from, to: ramp.to)
+                    }
                     context.setFillColor(color.withAlphaComponent(muted ? 0.2 : 0.8).cgColor)
                     let firstX = max(0, rect.minX)
                     let lastX = min(bounds.width, rect.maxX)

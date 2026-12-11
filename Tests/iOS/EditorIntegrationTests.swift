@@ -367,6 +367,29 @@ final class EditorIntegrationTests: XCTestCase {
         XCTAssertEqual(restored.chunks, editor.chunks)
     }
 
+    func testDeletingShortSplitKeepsAdjacentAudioRampsAligned() async throws {
+        let video = try await MobileTestVideo.make(withAudio: true)
+        defer { try? FileManager.default.removeItem(at: video) }
+        await editor.importMobileFiles([video])
+        // After deletion the last join is at tick 1206. Converting that join
+        // through seconds used to place the next ramp one tick too early.
+        for tick in [581.1, 596.2, 1221.3] {
+            editor.seek(to: tick / 600)
+            editor.splitAtPlayhead()
+        }
+        let original = editor.chunks
+        XCTAssertEqual(original.count, 4)
+        let removed = try XCTUnwrap(original.dropFirst().first)
+        editor.select(removed.id, additive: false)
+        editor.deleteSelected()
+        XCTAssertEqual(editor.chunks, original.filter { $0.id != removed.id })
+        let output = try await export()
+        let levels = try await audioRMS(output, windows: [1.8...1.95, 2.05...2.2])
+        XCTAssertTrue(levels.allSatisfy { $0 > 0.05 })
+        editor.undo()
+        XCTAssertEqual(editor.chunks, original)
+    }
+
     func testAudioRampBoundariesSurviveSubframeCutsAndSlowPlayback() async throws {
         let video = try await MobileTestVideo.make(withAudio: true)
         defer { try? FileManager.default.removeItem(at: video) }

@@ -145,6 +145,19 @@ final class MobileEditorUITests: XCTestCase {
     }
 
     @MainActor
+    func testDeleteMiddleClipAfterTwoSplits() throws {
+        let app = launchThreeClips()
+        let original = clipSources(app)
+        app.buttons["clip-1"].tap()
+        app.buttons["Delete"].tap()
+        XCTAssertEqual(app.buttons["clip-0"].value as? String, original[0])
+        XCTAssertEqual(app.buttons["clip-1"].value as? String, original[2])
+        XCTAssertFalse(app.buttons["clip-2"].exists)
+        app.buttons["Undo"].tap()
+        XCTAssertEqual(clipSources(app), original)
+    }
+
+    @MainActor
     func testHoldAndDragReordersClipsAndUndoRestoresTheWholeMove() throws {
         let app = launchThreeClips()
         // Different edited durations exercise unequal drop slots.

@@ -837,12 +837,17 @@ final class EditorViewModel: ObservableObject {
             }
 
             let instruction = AVMutableVideoCompositionInstruction()
+            // Adjacent ramps must share the composition's exact join. A trip
+            // through seconds can move an integral tick back by one.
+            func audioBoundary(at sourceTime: Double) -> CMTime {
+                if sourceTime <= chunk.start { return segmentStart }
+                if sourceTime >= chunk.end { return segmentStart + segmentDuration }
+                let offset = CMTime(seconds: (sourceTime - chunk.start) / chunk.speed, preferredTimescale: timescale)
+                return segmentStart + min(segmentDuration, offset)
+            }
             for section in chunk.visibleAudioSections {
-                let lower = max(0, min(segmentDuration.seconds, (section.start - chunk.start) / chunk.speed))
-                let upper = section.end == chunk.end ? segmentDuration.seconds
-                    : max(lower, min(segmentDuration.seconds, (section.end - chunk.start) / chunk.speed))
-                embeddedSpans.append(.init(start: segmentStart.seconds + lower,
-                                           duration: upper - lower,
+                let range = CMTimeRange(start: audioBoundary(at: section.start), end: audioBoundary(at: section.end))
+                embeddedSpans.append(.init(timeRange: range,
                                            volume: source.audioTrack == nil ? 0 : max(0, min(1, section.volume)),
                                            fades: section.fades == true))
             }
@@ -876,9 +881,12 @@ final class EditorViewModel: ObservableObject {
         let timelineDuration = cursor.seconds
         var mixParameters: [AVAudioMixInputParameters] = embeddedMix.map { [$0] } ?? []
         let sortedAudio = audioChunks.sorted(by: { $0.timelineStart < $1.timelineStart })
-        let addedSpans = sortedAudio.map {
-            AudioGainEnvelope.Span(start: $0.timelineStart, duration: min($0.outputDuration, max(0, timelineDuration - $0.timelineStart)),
-                                   volume: max(0, min(2, $0.volume)), fades: $0.smoothTransitions == true)
+        let addedSpans = sortedAudio.map { audio in
+            let start = CMTime(seconds: audio.timelineStart, preferredTimescale: timescale)
+            let end = CMTime(seconds: audio.timelineStart + audio.outputDuration, preferredTimescale: timescale)
+            let range = CMTimeRange(start: start, end: max(start, min(cursor, end)))
+            return AudioGainEnvelope.Span(timeRange: range, volume: max(0, min(2, audio.volume)),
+                                          fades: audio.smoothTransitions == true)
         }
         for (audioIndex, audio) in sortedAudio.enumerated() {
             guard let source = audioSources[audio.sourceID], audio.speed > 0 else { continue }
