@@ -3,6 +3,86 @@ import UIKit
 
 final class MobileEditorUITests: XCTestCase {
     @MainActor
+    func testFullscreenPlaybackAndScrubbingPreserveTheEdit() throws {
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = XCUIApplication()
+        app.launchArguments = ["-reel-ui-testing"]
+        app.launch()
+        let expand = app.buttons["Enter fullscreen"]
+        XCTAssertTrue(expand.waitForExistence(timeout: 15))
+        func checkFullscreenPlacement() {
+            let export = app.buttons["Export video"]
+            XCTAssertLessThan(expand.frame.maxY, app.otherElements["Video preview"].frame.minY)
+            XCTAssertEqual(expand.frame.midY, export.frame.midY, accuracy: 1)
+            XCTAssertTrue((0...24).contains(export.frame.minX - expand.frame.maxX))
+        }
+        checkFullscreenPlacement()
+        attach("Portrait fullscreen button")
+        app.buttons["Fit timeline"].tap()
+        expand.tap()
+        let exit = app.buttons["Close Button"]
+        XCTAssertTrue(exit.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Split"].exists)
+        // AVKit labels both the volume and timeline sliders "Current position".
+        let slider = app.sliders.matching(NSPredicate(format: "identifier == 'Current position'")).firstMatch
+        XCTAssertTrue(slider.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Play"].exists)
+        let thumb = slider.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.5))
+        let target = slider.coordinate(withNormalizedOffset: CGVector(dx: 0.43, dy: 0.5))
+        thumb.press(forDuration: 0.1, thenDragTo: target, withVelocity: .slow, thenHoldForDuration: 0.1)
+        let position = slider.normalizedSliderPosition
+        XCTAssertEqual(position, 0.4, accuracy: 0.07)
+        attach("Fullscreen scrubbed preview")
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(exit.waitForExistence(timeout: 5))
+        XCTAssertEqual(slider.normalizedSliderPosition, position, accuracy: 0.01)
+        attach("Fullscreen landscape")
+        app.buttons["Play"].tap()
+        let advanced = NSPredicate { _, _ in
+            slider.normalizedSliderPosition > position + 0.02
+        }
+        wait(for: [XCTNSPredicateExpectation(predicate: advanced, object: nil)], timeout: 4)
+        app.buttons["Pause"].tap()
+        let paused = Double(slider.normalizedSliderPosition)
+        exit.tap()
+        XCTAssertTrue(expand.waitForExistence(timeout: 5))
+        checkFullscreenPlacement()
+        attach("Landscape fullscreen button")
+        let duration = seconds(app.staticTexts["totalDuration"].label)
+        XCTAssertEqual(seconds(app.staticTexts["playheadTime"].label), paused * duration, accuracy: 0.1)
+        XCTAssertTrue(app.buttons["Play"].exists)
+        XCTAssertEqual(app.buttons["Fit timeline"].value as? String, "Entire timeline visible")
+        XCTAssertFalse(app.buttons["Undo"].isEnabled)
+    }
+
+    @MainActor
+    func testNativePlayerReopensAndPreservesCrop() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-reel-ui-testing"]
+        app.launch()
+        let expand = app.buttons["Enter fullscreen"]
+        XCTAssertTrue(expand.waitForExistence(timeout: 15))
+        app.buttons["Crop entire video"].tap()
+        app.buttons["Crop 1:1"].tap()
+        app.buttons["Apply"].tap()
+        let preview = app.otherElements["Video preview"]
+        for _ in 0..<2 {
+            XCTAssertTrue(expand.waitForExistence(timeout: 5))
+            expand.tap()
+            let close = app.buttons["Close Button"]
+            XCTAssertTrue(close.waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["Play/Pause"].exists)
+            attach("Cropped native player")
+            close.tap()
+            XCTAssertTrue(preview.waitForExistence(timeout: 5))
+            XCTAssertEqual(preview.frame.width, preview.frame.height, accuracy: 1)
+            XCTAssertTrue(app.buttons["Undo"].isEnabled)
+        }
+    }
+
+    @MainActor
     func testEditAndExportOnPhone() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-reel-ui-testing"]

@@ -3,7 +3,7 @@ import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Photos owns the received file. Preserve it once, then rename that owned
+/// The provider owns the received file. Preserve it once, then rename that owned
 /// staging file into the draft instead of copying the video a second time.
 enum MovieImportStorage {
     static var root: URL {
@@ -44,7 +44,7 @@ struct PickedMovie: Transferable {
     }
 }
 
-/// Retain Photos' progress object so a slow iCloud transfer is visible and
+/// Retain the provider's progress object so a slow iCloud transfer is visible and
 /// cancellable. A late provider callback cannot import a cancelled selection.
 @MainActor
 final class PhotoImportLoader: ObservableObject {
@@ -57,6 +57,14 @@ final class PhotoImportLoader: ObservableObject {
 
     func load(_ item: PhotosPickerItem) async throws -> PickedMovie {
         try await load { completion in item.loadTransferable(type: PickedMovie.self, completionHandler: completion) }
+    }
+
+    func load(_ provider: NSItemProvider) async throws -> PickedMovie {
+        try await load { completion in
+            provider.loadTransferable(type: PickedMovie.self) { result in
+                completion(result.map(Optional.some))
+            }
+        }
     }
 
     func load(start: (@escaping @Sendable (Result<PickedMovie?, Error>) -> Void) -> Progress) async throws -> PickedMovie {

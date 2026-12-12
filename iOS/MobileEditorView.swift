@@ -10,6 +10,7 @@ private struct SharedMovie: Identifiable {
 }
 
 struct MobileEditorView: View {
+    var closeAction: (() -> Void)?
     @EnvironmentObject private var vm: EditorViewModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -23,8 +24,10 @@ struct MobileEditorView: View {
     @State private var audioVolume: Double = 1
     @State private var changingVolume = false
     @State private var showSpeed = false
+    @State private var showFullscreen = false
     @State private var framingEditor: MobileFramingDestination?
     @State private var confirmNew = false
+    @State private var confirmClose = false
     @State private var loadingPhotos = false
     @State private var sharedMovie: SharedMovie?
     @State private var zoom: Double = 44
@@ -157,30 +160,48 @@ struct MobileEditorView: View {
             .confirmationDialog("Start a new video?", isPresented: $confirmNew, titleVisibility: .visible) {
                 Button("Discard current draft", role: .destructive) { vm.newMobileProject() }
             } message: { Text("Your current draft and its imported media will be removed from Reel.") }
-            .onChange(of: scenePhase) { _, phase in
-                if phase != .active {
-                    if vm.isPlaying { vm.togglePlay() }
-                    vm.saveMobileDraft()
-                }
+        }
+        .background {
+            MobileFullscreenPlayer(editor: vm, isPresented: $showFullscreen)
+                .frame(width: 0, height: 0)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active {
+                if vm.isPlaying { vm.togglePlay() }
+                vm.saveMobileDraft()
             }
         }
     }
 
     private var header: some View {
         HStack(spacing: 6) {
-            Menu {
-                importActions
-                if vm.sourceURL != nil {
-                    Divider()
-                    Button("New video", systemImage: "plus.rectangle", role: .destructive) { confirmNew = true }
+            if let closeAction {
+                Button {
+                    if vm.canUndo || vm.muteAudio { confirmClose = true }
+                    else { closeAction() }
+                } label: {
+                    Image(systemName: "xmark").frame(width: 40, height: 44)
                 }
-            } label: {
-                HStack(spacing: 6) {
-                    Text("Reel").font(.system(size: compact ? 21 : 25, weight: .bold, design: .rounded)).tracking(-0.6)
-                    Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).foregroundStyle(.secondary)
-                }.foregroundStyle(.white).frame(minHeight: 44)
-            }.accessibilityLabel("Project menu")
-            Spacer(minLength: 12)
+                .accessibilityLabel("Close Reel")
+                .confirmationDialog("Close Reel?", isPresented: $confirmClose, titleVisibility: .visible) {
+                    Button("Close editor", role: .destructive, action: closeAction)
+                } message: { Text("Only exported copies will be kept. Your original video stays unchanged.") }
+                projectTitle
+            } else {
+                Menu {
+                    importActions
+                    if vm.sourceURL != nil {
+                        Divider()
+                        Button("New video", systemImage: "plus.rectangle", role: .destructive) { confirmNew = true }
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        projectTitle
+                        Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).foregroundStyle(.secondary)
+                    }.frame(minHeight: 44)
+                }.accessibilityLabel("Project menu")
+            }
+            Spacer(minLength: 0)
             Button { vm.undo() } label: {
                 Image(systemName: "arrow.uturn.backward").font(.system(size: 16, weight: .medium))
                     .frame(width: 40, height: 44)
@@ -189,6 +210,14 @@ struct MobileEditorView: View {
                 Image(systemName: "arrow.uturn.forward").font(.system(size: 16, weight: .medium))
                     .frame(width: 40, height: 44)
             }.disabled(!vm.canRedo).accessibilityLabel("Redo")
+            if vm.hasContent {
+                Button { showFullscreen = true } label: {
+                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                        .font(.system(size: 16, weight: .medium))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }.accessibilityLabel("Enter fullscreen")
+            }
             Button { showExport = true } label: {
                 HStack(spacing: 7) {
                     Text("Export").font(.system(size: 13, weight: .semibold))
@@ -201,7 +230,13 @@ struct MobileEditorView: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(.white.opacity(0.85))
-        .padding(.horizontal, 20).padding(.top, compact ? 0 : 2).padding(.bottom, compact ? 4 : 12)
+        .padding(.horizontal, closeAction == nil ? 20 : 16)
+        .padding(.top, compact ? 0 : 2).padding(.bottom, compact ? 4 : 12)
+    }
+
+    private var projectTitle: some View {
+        Text("Reel").font(.system(size: compact ? 21 : 25, weight: .bold, design: .rounded))
+            .tracking(-0.6).foregroundStyle(.white)
     }
 
     @ViewBuilder private var importActions: some View {
@@ -391,7 +426,7 @@ struct MobileEditorView: View {
     }
 
     private var transport: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 6) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(timecode(vm.currentTime, showCentis: true))
                     .font(.system(size: 14, weight: .semibold, design: .monospaced)).foregroundStyle(.white)
@@ -414,6 +449,7 @@ struct MobileEditorView: View {
                     .foregroundStyle(.white.opacity(0.5))
             }.frame(maxWidth: .infinity, alignment: .trailing)
         }
+        .lineLimit(1).minimumScaleFactor(0.75)
     }
 
     private func changeZoom(by factor: Double) {
@@ -524,6 +560,7 @@ struct MobilePlayerView: UIViewRepresentable {
     final class Container: UIView {
         let playerLayer = AVPlayerLayer()
         var geometry: MobilePreviewGeometry?
+        var fillsScreen = false
 
         override init(frame: CGRect) {
             super.init(frame: frame)
@@ -537,8 +574,9 @@ struct MobilePlayerView: UIViewRepresentable {
         override func layoutSubviews() {
             super.layoutSubviews()
             guard let geometry else { return }
-            let fit = min(bounds.width / max(1, geometry.outputSize.width),
-                          bounds.height / max(1, geometry.outputSize.height))
+            let horizontal = bounds.width / max(1, geometry.outputSize.width)
+            let vertical = bounds.height / max(1, geometry.outputSize.height)
+            let fit = fillsScreen ? max(horizontal, vertical) : min(horizontal, vertical)
             let origin = CGPoint(x: (bounds.width - geometry.outputSize.width * fit) / 2,
                                  y: (bounds.height - geometry.outputSize.height * fit) / 2)
             let transform = geometry.transform

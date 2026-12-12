@@ -4,6 +4,21 @@ options:
   deploymentTarget:
     macOS: "14.0"
   createIntermediateGroups: true
+targetTemplates:
+  MobileEditor:
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Shared
+      - path: Sources/Support/Theme.swift
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        SUPPORTS_MACCATALYST: NO
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "12"
 targets:
   Reel:
     type: application
@@ -48,19 +63,19 @@ targets:
         SWIFT_VERSION: "5.0"
 
   ReelMobile:
+    templates: [MobileEditor]
     type: application
-    platform: iOS
-    deploymentTarget: "17.0"
     sources:
       - path: iOS
-      - path: Shared
-      - path: Sources/Support/Theme.swift
+    dependencies:
+      - target: ReelAction
+        embed: true
     info:
       path: Generated/iOS-Info.plist
       properties:
         CFBundleDisplayName: Reel
-        CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "8"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -80,11 +95,36 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gamojo.reel.mobile
         PRODUCT_NAME: ReelMobile
-        SWIFT_VERSION: "5.0"
-        TARGETED_DEVICE_FAMILY: "1,2"
-        CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        SUPPORTS_MACCATALYST: NO
+
+  ReelAction:
+    templates: [MobileEditor]
+    type: app-extension
+    sources:
+      - path: iOSAction
+      - path: iOS
+        excludes: [ReelMobileApp.swift, MobileTestVideo.swift, Assets.xcassets]
+    info:
+      path: Generated/Action-Info.plist
+      properties:
+        CFBundleDisplayName: Edit in Reel
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleIcons:
+          CFBundlePrimaryIcon:
+            CFBundleIconFiles: [ActionIcon]
+        NSPhotoLibraryAddUsageDescription: Save your edited videos to Photos.
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ui-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ActionViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsMovieWithMaxCount: 1
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gamojo.reel.mobile.action
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
 
   ReelMobileTests:
     type: bundle.unit-test

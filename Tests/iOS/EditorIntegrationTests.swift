@@ -1,5 +1,6 @@
 import XCTest
 import AVFoundation
+import UniformTypeIdentifiers
 @testable import ReelMobile
 
 @MainActor
@@ -21,6 +22,39 @@ final class EditorIntegrationTests: XCTestCase {
         editor.clearAll()
         editor = nil
         try? FileManager.default.removeItem(at: root)
+    }
+
+    func testEditInReelIsEmbeddedAsASingleMovieAction() throws {
+        let plugins = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
+        let action = try XCTUnwrap(Bundle(url: plugins.appendingPathComponent("ReelAction.appex")))
+        XCTAssertEqual(action.infoDictionary?["CFBundleDisplayName"] as? String, "Edit in Reel")
+        let info = try XCTUnwrap(action.infoDictionary?["NSExtension"] as? [String: Any])
+        XCTAssertEqual(info["NSExtensionPointIdentifier"] as? String, "com.apple.ui-services")
+        let attributes = try XCTUnwrap(info["NSExtensionAttributes"] as? [String: Any])
+        let rule = try XCTUnwrap(attributes["NSExtensionActivationRule"] as? [String: Int])
+        XCTAssertEqual(rule, ["NSExtensionActivationSupportsMovieWithMaxCount": 1])
+    }
+
+    func testSharedMovieSurvivesProviderRemovalAndCanBeEdited() async throws {
+        let source = try await MobileTestVideo.make(seconds: 2)
+        defer { try? FileManager.default.removeItem(at: source) }
+        let provider = NSItemProvider()
+        provider.registerFileRepresentation(forTypeIdentifier: UTType.mpeg4Movie.identifier,
+                                            fileOptions: [], visibility: .all) { receive in
+            receive(source, false, nil)
+            return nil
+        }
+        let movie = try await PhotoImportLoader().load(provider)
+        defer { MovieImportStorage.discard(movie.url) }
+        XCTAssertTrue(MovieImportStorage.owns(movie.url))
+        try FileManager.default.removeItem(at: source)
+        await editor.importMobileFiles([movie.url], consumingStagedFiles: true)
+        XCTAssertTrue(editor.hasContent, editor.statusMessage ?? "Missing shared video")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: movie.url.path))
+        XCTAssertEqual(editor.totalDuration, 2, accuracy: 0.04)
+        editor.seek(to: 1)
+        editor.splitAtPlayhead()
+        XCTAssertEqual(editor.chunks.count, 2)
     }
 
     func testPhotosImportAdoptsStagedVideoAndRestoresAfterCleanup() async throws {
@@ -96,6 +130,44 @@ final class EditorIntegrationTests: XCTestCase {
             if item.status == .failed { break }
         }
         XCTFail("Preview failed to decode: \(String(describing: item.error))")
+    }
+
+    func testFullscreenDecodesCroppedRetimedTimeline() async throws {
+        let video = try await MobileTestVideo.make(seconds: 4, withAudio: true)
+        defer { try? FileManager.default.removeItem(at: video) }
+        await editor.importMobileFiles([video])
+        editor.setVideoCrop(editor.resolvedVideoCrop.aspect(1))
+        editor.seek(to: 2)
+        editor.splitAtPlayhead()
+        editor.select(editor.chunks[0].id, additive: false)
+        editor.setSpeed(2)
+        editor.setClipFraming(ClipFraming(zoom: 1.2), for: editor.chunks[1].id)
+        let (item, needsFraming) = try XCTUnwrap(editor.makeMobileFullscreenItem())
+        XCTAssertTrue(needsFraming)
+        let first = try XCTUnwrap(editor.mobileGeometry(at: 0.5))
+        let second = try XCTUnwrap(editor.mobileGeometry(at: 1.5))
+        XCTAssertEqual(second.outputSize, CGSize(width: 360, height: 360))
+        XCTAssertEqual(second.transform.a, first.transform.a * 1.2, accuracy: 0.001)
+        XCTAssertNotNil(item.audioMix)
+        let output = AVPlayerItemVideoOutput(pixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
+        ])
+        item.add(output)
+        let player = AVPlayer(playerItem: item)
+        defer { player.pause() }
+        player.play()
+        for _ in 0..<100 {
+            try await Task.sleep(for: .milliseconds(100))
+            if item.status == .failed { break }
+            let time = player.currentTime()
+            if time.seconds > 1, let frame = output.copyPixelBuffer(forItemTime: time, itemTimeForDisplay: nil) {
+                XCTAssertEqual(item.duration.seconds, 3, accuracy: 0.05)
+                XCTAssertEqual(CVPixelBufferGetWidth(frame), 360)
+                XCTAssertEqual(CVPixelBufferGetHeight(frame), Int(second.encodedSize.height))
+                return
+            }
+        }
+        XCTFail("Fullscreen failed to decode at \(player.currentTime().seconds): \(String(describing: item.error))")
     }
 
     func testSplitTrimSpeedReorderUndoAndDraftRecovery() async throws {
@@ -429,6 +501,11 @@ final class EditorIntegrationTests: XCTestCase {
         await session.export()
         XCTAssertEqual(session.status, .completed)
         await editor.importMobileFiles([rotated])
+        let (item, needsFraming) = try XCTUnwrap(editor.makeMobileFullscreenItem())
+        XCTAssertFalse(needsFraming)
+        let fullscreenTracks = try await item.asset.loadTracks(withMediaType: .video)
+        let fullscreenTransform = try await XCTUnwrap(fullscreenTracks.first).load(.preferredTransform)
+        XCTAssertEqual(fullscreenTransform, orientation)
         XCTAssertEqual(editor.resolvedVideoCrop.canvasSize, CGSize(width: 360, height: 640))
         let crop = editor.resolvedVideoCrop.aspect(1)
         editor.setVideoCrop(crop)

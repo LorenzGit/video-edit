@@ -7,49 +7,68 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		00330659FADDCC0C7B2C8923 /* PhotoImportLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = E794D710432AABEA5372464E /* PhotoImportLoader.swift */; };
 		00587E11D314C5F0D87EA2D0 /* ReelApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A2CA18FA83504F4DFF78FD /* ReelApp.swift */; };
 		0A03181BB25A62917D7367AD /* ExportOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C42C265897BBCD575B88FEFB /* ExportOverlay.swift */; };
 		0AA10B87CAFF8C7154C79864 /* VideoFraming.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDEDC806044DA5CBC8EBC6FC /* VideoFraming.swift */; };
+		0F65938586A2ED1C35C8D1A3 /* Chunk.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8B605F92D02F1AA215824AF /* Chunk.swift */; };
 		0FD762D862FA0CFF8A64FD62 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19E2161CA312908D0FC9EA3B /* ContentView.swift */; };
+		2333082473F9579766DA664A /* MobileTimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E15D47D54DF4B6FC6864BA91 /* MobileTimelineView.swift */; };
+		2E819E054B7CDFE5C792832E /* AudioWaveform.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DAF57EA9E9F2906A55C7C56 /* AudioWaveform.swift */; };
 		2FD8523D7E39A9937AEEF755 /* PhotoImportLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = E794D710432AABEA5372464E /* PhotoImportLoader.swift */; };
 		31432A8B45F9C1BAAAEEB25D /* StatusToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56E6DD3B8EE9C5D126EFB465 /* StatusToast.swift */; };
 		325E5180E050AA4497583F32 /* MobileEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBCFF8E5D0796E57752B0093 /* MobileEditorView.swift */; };
 		3307E5C7B2D132AFED29B0FC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D160434C840D9E1D634D0616 /* Assets.xcassets */; };
 		33FFB5766CE9DD893D98FA3E /* VideoExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 353495BE5E0A45D81699448F /* VideoExporter.swift */; };
 		38E9F943810542D985C42D52 /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BA3707B2C1BEA283585880 /* Formatting.swift */; };
+		391833B542E2F6ADF3163EA4 /* ActionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95A9BEA7B440CBAACC053DF6 /* ActionViewController.swift */; };
 		3AD18B6DD7A479D451AA1CAB /* TransportBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0AB4886CBBA76222EDDDE8 /* TransportBar.swift */; };
+		3D93A715AF2D37ADD8C5FAC5 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12F9B2BB930F78A556966CC /* Theme.swift */; };
+		4DC54A26AAEDD726144ACE1D /* ActionIcon@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = A556DD339B0330A153CDED08 /* ActionIcon@2x.png */; };
 		4F421D57D7F4ED2ED5B11056 /* GlobalHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCB39F96F24C7BCA733D4272 /* GlobalHotKey.swift */; };
 		56E894A3AB410E5586ADA94C /* MobileEditorUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FD3F3F0CE7EEF4AB7AC5757 /* MobileEditorUITests.swift */; };
+		5AB5CDFEAFFE968E0891FA77 /* MobileFramingEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73D24D7EB9477BAADE56ACB4 /* MobileFramingEditor.swift */; };
+		5E76BC00CCBE7DE87290B658 /* ImportedAudioTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01B13A62D9CEDDA7F939483E /* ImportedAudioTrack.swift */; };
 		64EDC1140E8AF2F8B1683F49 /* MobileFramingEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73D24D7EB9477BAADE56ACB4 /* MobileFramingEditor.swift */; };
 		6516ACEC10DAA77B98CBB19D /* TimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78E5D8FD36ECAA2076A856CC /* TimelineView.swift */; };
 		66FCED2314296C495D3B311D /* MobileTimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E15D47D54DF4B6FC6864BA91 /* MobileTimelineView.swift */; };
 		6FB41C2E53EC9FE101CAB820 /* ReelMobileApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40CB4D8A90F7DC57DFA84BF4 /* ReelMobileApp.swift */; };
 		7FF366C3EB02034506CFA0EF /* ScreenRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCA6BE3291EDEED847B598A6 /* ScreenRecorder.swift */; };
+		8927AFC923800043DC5D0170 /* MobileEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBCFF8E5D0796E57752B0093 /* MobileEditorView.swift */; };
 		8AEC86749042D017A40A2AE6 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12F9B2BB930F78A556966CC /* Theme.swift */; };
+		8AFB831F403F1E377010E680 /* VideoFraming.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDEDC806044DA5CBC8EBC6FC /* VideoFraming.swift */; };
 		9C90682BC1782768EA148469 /* AppCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DD74B2C8ECACBA281C329CC /* AppCommands.swift */; };
 		9EB4CA868B1B6B42E0A3E35C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DB633CF6CFF02E3C1861F63B /* Assets.xcassets */; };
 		9F5863548642067CBD6E725F /* Chunk.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8B605F92D02F1AA215824AF /* Chunk.swift */; };
 		9FF440407E8075C03C0C1413 /* MobileTestVideo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E54CEAD5C223BCC97778913 /* MobileTestVideo.swift */; };
+		A1C5356A7EC64831A449BEF7 /* MobileFullscreenPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCB0A7A6125809056FFD5BEA /* MobileFullscreenPlayer.swift */; };
 		A2CDF3586C145204516C9FFC /* EditorIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F483DFAE216E92DFE88744C2 /* EditorIntegrationTests.swift */; };
 		A53F06C8B2E0B0D33F682738 /* ClipFramingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 899EA0463B6EFC759434AEB0 /* ClipFramingTests.swift */; };
 		A5DDEEB362F694E240763598 /* Chunk.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8B605F92D02F1AA215824AF /* Chunk.swift */; };
+		AAB0B2F335BB6FCBED3ABD44 /* EditorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 081B36C6671AC2AABDFF1E38 /* EditorViewModel.swift */; };
 		AC071BB60CAD5777B2A72EA1 /* PreviewSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C09D5FB3870CE5B401B28C53 /* PreviewSection.swift */; };
 		AD55FF6FCFECF83169DA9325 /* EditorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 081B36C6671AC2AABDFF1E38 /* EditorViewModel.swift */; };
 		BA5ED1260255DF4DA2481152 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12F9B2BB930F78A556966CC /* Theme.swift */; };
 		BC77CB2162888407EB560610 /* VideoFraming.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDEDC806044DA5CBC8EBC6FC /* VideoFraming.swift */; };
 		C650B5E58C12711380A7D6B2 /* AudioWaveform.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DAF57EA9E9F2906A55C7C56 /* AudioWaveform.swift */; };
+		CD8BC7C4F2898C1DE5BFBBD6 /* ActionIcon@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 6CA40035EC9B96BC36E8BCA7 /* ActionIcon@3x.png */; };
 		CFFEC962A5470F8C6CC4C5DC /* ImportedAudioTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01B13A62D9CEDDA7F939483E /* ImportedAudioTrack.swift */; };
 		D148F856D32527E7D329A08D /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F69537FC293C41148AEBD637 /* EmptyStateView.swift */; };
+		D28A19D3E475A71B53302479 /* ReelAction.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AB53F0E8B518173CDE665B6D /* ReelAction.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		D3200C674D810DB8D3B282E7 /* MobileFullscreenPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCB0A7A6125809056FFD5BEA /* MobileFullscreenPlayer.swift */; };
 		D3804F85619BCDB5CB6B3946 /* CaptureSelectionCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696B0B77025CF970B1A47688 /* CaptureSelectionCoordinator.swift */; };
 		D696736452BC33D93C1EEE63 /* AudioGainEnvelope.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3CC76AEF0949455D4CE82A2 /* AudioGainEnvelope.swift */; };
 		DCD29B2CB8320A7AD0E4329B /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BA3707B2C1BEA283585880 /* Formatting.swift */; };
 		DD4894BD9F7068BB42F4D436 /* VideoExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 353495BE5E0A45D81699448F /* VideoExporter.swift */; };
+		DD58C35B3753606181E5D8A0 /* VideoExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 353495BE5E0A45D81699448F /* VideoExporter.swift */; };
 		DDFA14A43013EE5B13684F12 /* ControlBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 512D43709E6FA83E25741890 /* ControlBar.swift */; };
 		E0D20B1EAF8101B9E0453A5E /* ClipThumbnailRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 051C0591E2069FE9B5AD222C /* ClipThumbnailRenderer.swift */; };
 		E2A67FC0E3644721ED624045 /* RecordingStatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9493B23CFCACA29810DEF11A /* RecordingStatusItemController.swift */; };
+		E32462B10DE70FA6B10A9A2E /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BA3707B2C1BEA283585880 /* Formatting.swift */; };
 		E670BEE69CA49CCD12440106 /* ClipFramingEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CEED717F158B38F3FB2A5B0 /* ClipFramingEditor.swift */; };
 		EC5BAF1850BC744550FDB0D8 /* AudioGainEnvelope.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3CC76AEF0949455D4CE82A2 /* AudioGainEnvelope.swift */; };
 		ED6670EFC190EDFFCF51FBF9 /* SpeedControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC30E6A3D20A7411FCD4F4FB /* SpeedControl.swift */; };
+		EEEADC36B647D5F929761E41 /* AudioGainEnvelope.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3CC76AEF0949455D4CE82A2 /* AudioGainEnvelope.swift */; };
 		F51CA650521936026302E773 /* ImportedAudioTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01B13A62D9CEDDA7F939483E /* ImportedAudioTrack.swift */; };
 		F6D1BAC7DA3D8EDA1BC6F672 /* EditorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 081B36C6671AC2AABDFF1E38 /* EditorViewModel.swift */; };
 /* End PBXBuildFile section */
@@ -69,6 +88,13 @@
 			remoteGlobalIDString = 41373B640D9DF06FC279C453;
 			remoteInfo = ReelMobile;
 		};
+		9E8C2A923381460539712E38 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 84AF5AEA544872A41B60E0B2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B076AB316D1C3B6866C057DC;
+			remoteInfo = ReelAction;
+		};
 		B9B1D22F6784A05D56B98D9C /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 84AF5AEA544872A41B60E0B2 /* Project object */;
@@ -77,6 +103,20 @@
 			remoteInfo = ReelMobile;
 		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		9668AF88F4244C387DF93762 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D28A19D3E475A71B53302479 /* ReelAction.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		01B13A62D9CEDDA7F939483E /* ImportedAudioTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportedAudioTrack.swift; sourceTree = "<group>"; };
@@ -93,17 +133,22 @@
 		56E6DD3B8EE9C5D126EFB465 /* StatusToast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusToast.swift; sourceTree = "<group>"; };
 		5DD74B2C8ECACBA281C329CC /* AppCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCommands.swift; sourceTree = "<group>"; };
 		696B0B77025CF970B1A47688 /* CaptureSelectionCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSelectionCoordinator.swift; sourceTree = "<group>"; };
+		6CA40035EC9B96BC36E8BCA7 /* ActionIcon@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ActionIcon@3x.png"; sourceTree = "<group>"; };
 		73D24D7EB9477BAADE56ACB4 /* MobileFramingEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileFramingEditor.swift; sourceTree = "<group>"; };
 		74BA3707B2C1BEA283585880 /* Formatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatting.swift; sourceTree = "<group>"; };
 		78E5D8FD36ECAA2076A856CC /* TimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineView.swift; sourceTree = "<group>"; };
 		899EA0463B6EFC759434AEB0 /* ClipFramingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipFramingTests.swift; sourceTree = "<group>"; };
 		8A0AB4886CBBA76222EDDDE8 /* TransportBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportBar.swift; sourceTree = "<group>"; };
 		9493B23CFCACA29810DEF11A /* RecordingStatusItemController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingStatusItemController.swift; sourceTree = "<group>"; };
+		95A9BEA7B440CBAACC053DF6 /* ActionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionViewController.swift; sourceTree = "<group>"; };
 		9CEED717F158B38F3FB2A5B0 /* ClipFramingEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipFramingEditor.swift; sourceTree = "<group>"; };
 		A12F9B2BB930F78A556966CC /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A556DD339B0330A153CDED08 /* ActionIcon@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ActionIcon@2x.png"; sourceTree = "<group>"; };
 		A6FA065F945C1A221C161298 /* ReelMobileUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ReelMobileUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A8B605F92D02F1AA215824AF /* Chunk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chunk.swift; sourceTree = "<group>"; };
+		AB53F0E8B518173CDE665B6D /* ReelAction.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ReelAction.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		AD3C889B04B5D185F4EC5EA8 /* ReelTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ReelTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BCB0A7A6125809056FFD5BEA /* MobileFullscreenPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileFullscreenPlayer.swift; sourceTree = "<group>"; };
 		C09D5FB3870CE5B401B28C53 /* PreviewSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewSection.swift; sourceTree = "<group>"; };
 		C42C265897BBCD575B88FEFB /* ExportOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportOverlay.swift; sourceTree = "<group>"; };
 		C7C4CAA7CFF687FF8B6724FD /* Reel.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Reel.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -192,6 +237,7 @@
 			isa = PBXGroup;
 			children = (
 				A4D5C1990801EDE3AAE4C969 /* iOS */,
+				94BDEA9A7AA2FDC46F9AE0B8 /* iOSAction */,
 				7602D2A28766A042175795ED /* Shared */,
 				00F36DADE9D42B77B09D7E2E /* Sources */,
 				CF1562A15EF27D0A3B33FEE1 /* Tests */,
@@ -241,12 +287,23 @@
 			isa = PBXGroup;
 			children = (
 				C7C4CAA7CFF687FF8B6724FD /* Reel.app */,
+				AB53F0E8B518173CDE665B6D /* ReelAction.appex */,
 				12051739C469B4E5FF9C2AC3 /* ReelMobile.app */,
 				E21261045AEAE6B319F740A7 /* ReelMobileTests.xctest */,
 				A6FA065F945C1A221C161298 /* ReelMobileUITests.xctest */,
 				AD3C889B04B5D185F4EC5EA8 /* ReelTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		94BDEA9A7AA2FDC46F9AE0B8 /* iOSAction */ = {
+			isa = PBXGroup;
+			children = (
+				A556DD339B0330A153CDED08 /* ActionIcon@2x.png */,
+				6CA40035EC9B96BC36E8BCA7 /* ActionIcon@3x.png */,
+				95A9BEA7B440CBAACC053DF6 /* ActionViewController.swift */,
+			);
+			path = iOSAction;
 			sourceTree = "<group>";
 		};
 		A4D5C1990801EDE3AAE4C969 /* iOS */ = {
@@ -256,6 +313,7 @@
 				0DAF57EA9E9F2906A55C7C56 /* AudioWaveform.swift */,
 				EBCFF8E5D0796E57752B0093 /* MobileEditorView.swift */,
 				73D24D7EB9477BAADE56ACB4 /* MobileFramingEditor.swift */,
+				BCB0A7A6125809056FFD5BEA /* MobileFullscreenPlayer.swift */,
 				4E54CEAD5C223BCC97778913 /* MobileTestVideo.swift */,
 				E15D47D54DF4B6FC6864BA91 /* MobileTimelineView.swift */,
 				E794D710432AABEA5372464E /* PhotoImportLoader.swift */,
@@ -337,10 +395,12 @@
 			buildPhases = (
 				DCA4A2893BDB5AD42EAE530D /* Sources */,
 				516BE3F0A9961D035C807EFC /* Resources */,
+				9668AF88F4244C387DF93762 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				65E58E89A49EED77210E4544 /* PBXTargetDependency */,
 			);
 			name = ReelMobile;
 			packageProductDependencies = (
@@ -366,6 +426,24 @@
 			productName = Reel;
 			productReference = C7C4CAA7CFF687FF8B6724FD /* Reel.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B076AB316D1C3B6866C057DC /* ReelAction */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DB2D7D6F20A6ADAB83489E9D /* Build configuration list for PBXNativeTarget "ReelAction" */;
+			buildPhases = (
+				BDF3B4C32A436F327540EBEB /* Sources */,
+				F63DB932054CF038677ECBDD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ReelAction;
+			packageProductDependencies = (
+			);
+			productName = ReelAction;
+			productReference = AB53F0E8B518173CDE665B6D /* ReelAction.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		C554CB758ABC84C07ADE26AB /* ReelMobileUITests */ = {
 			isa = PBXNativeTarget;
@@ -400,6 +478,9 @@
 					AFB5673E269C151D7CEC1FE4 = {
 						ProvisioningStyle = Automatic;
 					};
+					B076AB316D1C3B6866C057DC = {
+						ProvisioningStyle = Automatic;
+					};
 					C554CB758ABC84C07ADE26AB = {
 						TestTargetID = 41373B640D9DF06FC279C453;
 					};
@@ -422,6 +503,7 @@
 				AFB5673E269C151D7CEC1FE4 /* Reel */,
 				010F3A8F5CC88AB78B86BA93 /* ReelTests */,
 				41373B640D9DF06FC279C453 /* ReelMobile */,
+				B076AB316D1C3B6866C057DC /* ReelAction */,
 				1FFBD6BF664191B30A3FBFB0 /* ReelMobileTests */,
 				C554CB758ABC84C07ADE26AB /* ReelMobileUITests */,
 			);
@@ -442,6 +524,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				9EB4CA868B1B6B42E0A3E35C /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F63DB932054CF038677ECBDD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4DC54A26AAEDD726144ACE1D /* ActionIcon@2x.png in Resources */,
+				CD8BC7C4F2898C1DE5BFBBD6 /* ActionIcon@3x.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -504,6 +595,28 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BDF3B4C32A436F327540EBEB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				391833B542E2F6ADF3163EA4 /* ActionViewController.swift in Sources */,
+				EEEADC36B647D5F929761E41 /* AudioGainEnvelope.swift in Sources */,
+				2E819E054B7CDFE5C792832E /* AudioWaveform.swift in Sources */,
+				0F65938586A2ED1C35C8D1A3 /* Chunk.swift in Sources */,
+				AAB0B2F335BB6FCBED3ABD44 /* EditorViewModel.swift in Sources */,
+				E32462B10DE70FA6B10A9A2E /* Formatting.swift in Sources */,
+				5E76BC00CCBE7DE87290B658 /* ImportedAudioTrack.swift in Sources */,
+				8927AFC923800043DC5D0170 /* MobileEditorView.swift in Sources */,
+				5AB5CDFEAFFE968E0891FA77 /* MobileFramingEditor.swift in Sources */,
+				D3200C674D810DB8D3B282E7 /* MobileFullscreenPlayer.swift in Sources */,
+				2333082473F9579766DA664A /* MobileTimelineView.swift in Sources */,
+				00330659FADDCC0C7B2C8923 /* PhotoImportLoader.swift in Sources */,
+				3D93A715AF2D37ADD8C5FAC5 /* Theme.swift in Sources */,
+				DD58C35B3753606181E5D8A0 /* VideoExporter.swift in Sources */,
+				8AFB831F403F1E377010E680 /* VideoFraming.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DCA4A2893BDB5AD42EAE530D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -516,6 +629,7 @@
 				CFFEC962A5470F8C6CC4C5DC /* ImportedAudioTrack.swift in Sources */,
 				325E5180E050AA4497583F32 /* MobileEditorView.swift in Sources */,
 				64EDC1140E8AF2F8B1683F49 /* MobileFramingEditor.swift in Sources */,
+				A1C5356A7EC64831A449BEF7 /* MobileFullscreenPlayer.swift in Sources */,
 				9FF440407E8075C03C0C1413 /* MobileTestVideo.swift in Sources */,
 				66FCED2314296C495D3B311D /* MobileTimelineView.swift in Sources */,
 				2FD8523D7E39A9937AEEF755 /* PhotoImportLoader.swift in Sources */,
@@ -543,6 +657,11 @@
 			isa = PBXTargetDependency;
 			target = AFB5673E269C151D7CEC1FE4 /* Reel */;
 			targetProxy = 2A913E44135A4931D34367FA /* PBXContainerItemProxy */;
+		};
+		65E58E89A49EED77210E4544 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B076AB316D1C3B6866C057DC /* ReelAction */;
+			targetProxy = 9E8C2A923381460539712E38 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -708,6 +827,52 @@
 			};
 			name = Debug;
 		};
+		A4C878BA61E1B0552D65C920 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 12;
+				INFOPLIST_FILE = "Generated/Action-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gamojo.reel.mobile.action;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A95AE7CEBB42B04F30C10585 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 12;
+				INFOPLIST_FILE = "Generated/Action-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gamojo.reel.mobile.action;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		AEBFEE30C7DF06979B501D25 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -769,12 +934,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 12;
 				INFOPLIST_FILE = "Generated/iOS-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.gamojo.reel.mobile;
 				PRODUCT_NAME = ReelMobile;
 				SDKROOT = iphoneos;
@@ -790,12 +957,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 12;
 				INFOPLIST_FILE = "Generated/iOS-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.gamojo.reel.mobile;
 				PRODUCT_NAME = ReelMobile;
 				SDKROOT = iphoneos;
@@ -901,6 +1070,15 @@
 			buildConfigurations = (
 				68B0C0DD1966AC3056B4C98A /* Debug */,
 				35ECA98F342BDEBE982F251B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DB2D7D6F20A6ADAB83489E9D /* Build configuration list for PBXNativeTarget "ReelAction" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A4C878BA61E1B0552D65C920 /* Debug */,
+				A95AE7CEBB42B04F30C10585 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

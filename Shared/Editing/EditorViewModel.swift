@@ -1125,7 +1125,8 @@ final class EditorViewModel: ObservableObject {
         rebuild()
     }
 
-    private func chunkAtPlayhead() -> (index: Int, local: Double, start: Double)? {
+    private func chunkAtPlayhead(at time: Double? = nil) -> (index: Int, local: Double, start: Double)? {
+        let currentTime = time ?? self.currentTime
         guard !chunks.isEmpty else { return nil }
         var accumulated = 0.0
         for (index, chunk) in chunks.enumerated() {
@@ -2025,7 +2026,7 @@ final class EditorViewModel: ObservableObject {
 }
 
 #if os(iOS)
-struct MobilePreviewGeometry {
+struct MobilePreviewGeometry: Equatable {
     let encodedSize: CGSize
     let outputSize: CGSize
     let transform: CGAffineTransform
@@ -2302,11 +2303,30 @@ extension EditorViewModel {
         saveMobileDraft()
     }
 
+    /// Reuse the edited tracks and mix. A single track transform handles ordinary
+    /// phone footage, including videos recorded with portrait orientation metadata.
+    func makeMobileFullscreenItem() -> (item: AVPlayerItem, needsFraming: Bool)? {
+        guard let inline = player.currentItem, let first = chunks.first, let source = sources[first.sourceID],
+              let composition = inline.asset.mutableCopy() as? AVMutableComposition,
+              let video = composition.tracks(withMediaType: .video).first else { return nil }
+        let crop = resolvedVideoCrop
+        let direct = crop == crop.fullCanvas && crop.canvasSize == source.naturalSize && chunks.allSatisfy { chunk in
+            guard let clip = sources[chunk.sourceID] else { return false }
+            return clip.encodedSize == source.encodedSize && clip.preferredTransform == source.preferredTransform
+                && (chunk.framing ?? ClipFraming()) == ClipFraming()
+        }
+        if direct { video.preferredTransform = source.preferredTransform }
+        let item = AVPlayerItem(asset: composition)
+        item.audioMix = inline.audioMix
+        item.audioTimePitchAlgorithm = inline.audioTimePitchAlgorithm
+        return (item, !direct)
+    }
+
     var mobilePreviewGeometry: MobilePreviewGeometry? { mobileGeometry() }
 
-    func mobileGeometry(crop: VideoCrop? = nil, framing: ClipFraming? = nil) -> MobilePreviewGeometry? {
+    func mobileGeometry(at time: Double? = nil, crop: VideoCrop? = nil, framing: ClipFraming? = nil) -> MobilePreviewGeometry? {
         guard !chunks.isEmpty else { return nil }
-        let chunk = chunkAtPlayhead().map { chunks[$0.index] } ?? chunks.last!
+        let chunk = chunkAtPlayhead(at: time).map { chunks[$0.index] } ?? chunks.last!
         guard let source = sources[chunk.sourceID] else { return nil }
         let canvas = crop ?? resolvedVideoCrop
         return MobilePreviewGeometry(encodedSize: source.encodedSize, outputSize: canvas.outputSize,
@@ -2375,13 +2395,11 @@ extension EditorViewModel {
         guard hasContent, !isExporting else { return }
         exportedURL = nil
         do {
-            let folder = FileManager.default.temporaryDirectory
+            let folder = (mobileStorageRoot ?? FileManager.default.temporaryDirectory)
                 .appendingPathComponent("Reel Exports").appendingPathComponent(UUID().uuidString)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let url = folder.appendingPathComponent(defaultExportName())
             Task {
-                UIApplication.shared.isIdleTimerDisabled = true
-                defer { UIApplication.shared.isIdleTimerDisabled = false }
                 await runExport(to: url, destination: .file,
                                 resolution: exportResolution, compression: exportCompression)
             }

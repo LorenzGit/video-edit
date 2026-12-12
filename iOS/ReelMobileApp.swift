@@ -11,10 +11,15 @@ struct ReelMobileApp: App {
                 .environmentObject(editor)
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
+                .onChange(of: editor.isExporting) { _, exporting in
+                    UIApplication.shared.isIdleTimerDisabled = exporting
+                }
                 .task {
                     try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
                     #if DEBUG
                     if ProcessInfo.processInfo.arguments.contains("-reel-ui-testing") || ProcessInfo.processInfo.arguments.contains("-reel-photo-testing") {
+                        // Dismissing AVKit can run this task again. Seed the test project only once.
+                        guard editor.mobileStorageRoot == nil else { return }
                         let root = FileManager.default.temporaryDirectory.appendingPathComponent("Reel-UI-Tests")
                         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
                         editor.mobileStorageRoot = root

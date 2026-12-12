@@ -55,10 +55,17 @@ Reel also has a native iPhone and iPad companion (iOS 17+), built in this repo
 as the **ReelMobile** target. It shares the timeline models, editing engine, and
 MP4 exporter with the Mac app.
 
+- In Photos or Files, select one video, tap **Share**, then choose **Edit in Reel**
+  in the actions list. Tap **View More** if the list is collapsed. The editor
+  opens in the share sheet. Use **Export** to save a copy before closing.
+  The original video and the draft in the Reel app stay unchanged.
 - Import one or more videos from Photos or Files, including screen recordings.
   Photos uses the current video encoding to avoid unnecessary conversion. Loading
   shows provider progress and can be cancelled; iCloud originals may need downloading.
 - Split, trim, join, reorder, change speed, mute, undo, and redo.
+- Tap the expand button just left of **Export** to watch the edit in the iOS
+  fullscreen player. Use its playback controls to scrub or pause, then
+  close the player to return to that point on the timeline.
 - Drag the filmstrip beneath the fixed playhead to scrub. Fit shows the whole
   edit across the available width, with the playhead moving over the clips.
   Selecting a clip preserves the current frame in either view.
@@ -230,6 +237,7 @@ Shared/
   Support/     Formatting, VideoExporter
 Sources/       macOS app, views, ScreenCaptureKit recorder, and shared theme
 iOS/           iPhone/iPad app, touch editor, Photos/Files import, sharing
+iOSAction/     Edit in Reel action for the iOS share sheet
 Tests/         iOS integration and interface tests
 ```
 
